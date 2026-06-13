@@ -1,0 +1,7 @@
+addMessage("Typing...","bot");
+
+getAIResponse(text).then(response=>{
+    messages.removeChild(messages.lastChild);
+    addMessage(response,"bot");
+    speak(response);
+});

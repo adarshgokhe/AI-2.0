@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart AI Voice Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.chat-box{
+    width:400px;
+    height:650px;
+    background:#111;
+    border-radius:20px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 0 25px rgba(0,255,255,.3);
+}
+
+.top-bar{
+    padding:10px;
+    text-align:center;
+    background:#000;
+    color:#00e5ff;
+    font-weight:bold;
+}
+
+select{
+    margin-top:5px;
+    padding:5px;
+    border-radius:10px;
+}
+
+.messages{
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+}
+
+.message{
+    margin:8px 0;
+    padding:10px 15px;
+    border-radius:15px;
+    max-width:75%;
+    word-wrap:break-word;
+}
+
+.user{
+    background:#00bcd4;
+    align-self:flex-end;
+    color:#000;
+}
+
+.bot{
+    background:#333;
+    color:#fff;
+}
+
+.input-area{
+    display:flex;
+    padding:10px;
+    background:#222;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:20px;
+    outline:none;
+}
+
+button{
+    margin-left:8px;
+    border:none;
+    border-radius:50%;
+    width:40px;
+    height:40px;
+    cursor:pointer;
+    background:#00e5ff;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+</style>
+</head>
+<body>
+
+<div class="chat-box">
+
+    <div class="top-bar">
+        🌍 Smart AI Assistant
+        <br>
+        <select id="languageSelect"></select>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type or speak...">
+        <button onclick="sendMessage()">➤</button>
+        <button onclick="startListening()">🎤</button>
+    </div>
+
+</div>
+
+<script>
+
+/* =========================
+   LANGUAGE SYSTEM
+========================= */
+
+let currentLang = "en-US";
+
+const languages = {
+    "English": "en-US",
+    "Hindi": "hi-IN",
+    "Spanish": "es-ES",
+    "French": "fr-FR",
+    "German": "de-DE",
+    "Chinese": "zh-CN",
+    "Japanese": "ja-JP",
+    "Russian": "ru-RU",
+    "Arabic": "ar-SA",
+    "Portuguese": "pt-PT"
+};
+
+const langSelect=document.getElementById("languageSelect");
+
+for(let lang in languages){
+    let option=document.createElement("option");
+    option.value=languages[lang];
+    option.text=lang;
+    langSelect.appendChild(option);
+}
+
+langSelect.onchange=function(){
+    currentLang=this.value;
+    addMessage("Language changed successfully 🌍","bot");
+};
+
+/* =========================
+   SMART AI BRAIN
+========================= */
+
+function getAIResponse(input){
+
+input=input.toLowerCase();
+
+if(input.includes("hello") || input.includes("hi"))
+    return "Hello 👋 Nice to meet you! How are you feeling today?";
+
+if(input.includes("how are you"))
+    return "I'm feeling fantastic today 😊 What about you?";
+
+if(input.includes("your name"))
+    return "I am your Smart AI Assistant 🤖";
+
+if(input.includes("who created you"))
+    return "You created and upgraded me using HTML, CSS and JavaScript 😎";
+
+if(input.includes("time"))
+    return "The current time is " + new Date().toLocaleTimeString();
+
+if(input.includes("date"))
+    return "Today's date is " + new Date().toDateString();
+
+if(input.includes("thank"))
+    return "You're always welcome 💙";
+
+if(input.includes("bye"))
+    return "Goodbye 👋 Have an amazing day!";
+
+if(input.includes("help"))
+    return "I can chat, tell time, date, speak in 10 languages and listen to you 🎤";
+
+return "That sounds interesting 🤔 Tell me more!";
+}
+
+
+/* =========================
+   CHAT SYSTEM
+========================= */
+
+const messages=document.getElementById("messages");
+
+function addMessage(text, className){
+    const msg=document.createElement("div");
+    msg.classList.add("message",className);
+    msg.innerText=text;
+    messages.appendChild(msg);
+    messages.scrollTop=messages.scrollHeight;
+}
+
+function sendMessage(){
+    const input=document.getElementById("userInput");
+    const text=input.value.trim();
+    if(text==="") return;
+
+    addMessage(text,"user");
+
+    const response=getAIResponse(text);
+
+    setTimeout(()=>{
+        addMessage(response,"bot");
+        speak(response);
+    },600);
+
+    input.value="";
+}
+
+
+/* =========================
+   VOICE OUTPUT
+========================= */
+
+function speak(text){
+    const speech=new SpeechSynthesisUtterance(text);
+    speech.rate=1;
+    speech.pitch=1;
+    speech.lang=currentLang;
+    window.speechSynthesis.speak(speech);
+}
+
+
+/* =========================
+   VOICE INPUT
+========================= */
+
+function startListening(){
+    const SpeechRecognition=
+        window.SpeechRecognition||
+        window.webkitSpeechRecognition;
+
+    if(!SpeechRecognition){
+        alert("Speech Recognition not supported in this browser");
+        return;
+    }
+
+    const recognition=new SpeechRecognition();
+    recognition.lang=currentLang;
+    recognition.start();
+
+    recognition.onresult=function(event){
+        const transcript=event.results[0][0].transcript;
+        document.getElementById("userInput").value=transcript;
+        sendMessage();
+    };
+}
+
+</script>
+
+</body>
+</html>
